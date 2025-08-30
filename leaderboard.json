@@ -1,0 +1,38 @@
+[
+  {
+    "name": "shrikara",
+    "wpm": 118,
+    "acc": 100,
+    "timestamp": "2025-08-30T08:19:59.767Z"
+  },
+  {
+    "name": "name1",
+    "wpm": 111,
+    "acc": 100,
+    "timestamp": "2025-08-30T05:56:44.162Z"
+  },
+  {
+    "name": "Name2",
+    "wpm": 109,
+    "acc": 100,
+    "timestamp": "2025-08-30T05:57:31.378Z"
+  },
+  {
+    "name": "slower guy",
+    "wpm": 78,
+    "acc": 98,
+    "timestamp": "2025-08-30T08:20:24.880Z"
+  },
+  {
+    "name": "slowpoke",
+    "wpm": 36,
+    "acc": 100,
+    "timestamp": "2025-08-30T08:26:03.035Z"
+  },
+  {
+    "name": "reallyslow",
+    "wpm": 9,
+    "acc": 100,
+    "timestamp": "2025-08-30T08:26:36.379Z"
+  }
+]

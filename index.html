@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Monkeytype Contest</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap');
+
+        body {
+            background-color: rgb(37, 39, 42);
+            font-family: 'Roboto Mono', monospace;
+            color: white;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1,
+        h2 {
+            color: white;
+        }
+
+        #setup-view {
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        #name-input {
+            padding: 10px;
+            margin: 10px;
+            font-family: 'Roboto Mono', monospace;
+            border: 1px solid #555;
+            background-color: rgb(50, 52, 55);
+            color: white;
+            border-radius: 4px;
+        }
+
+        #leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        #leaderboard-table th,
+        #leaderboard-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #555;
+        }
+
+        #leaderboard-table th {
+            background-color: rgb(50, 52, 55);
+        }
+
+        #cancel-instruction {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            z-index: 1001;
+        }
+
+        #cancel-instruction {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 8px 12px;
+            border-radius: 4px;
+            z-index: 1001;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            font-family: 'Roboto Mono', monospace;
+            background-color: rgb(60, 62, 65);
+            color: rgb(218, 171, 17);
+            border: 1px solid #666;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: rgb(70, 72, 75);
+        }
+
+        #leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        #leaderboard-table th,
+        #leaderboard-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #555;
+        }
+
+        #leaderboard-table th {
+            background-color: rgb(50, 52, 55);
+            color: rgb(218, 171, 17);
+        }
+
+        #leaderboard-table tbody tr:nth-child(odd) {
+            background-color: rgb(42, 44, 47);
+        }
+
+        #leaderboard-table tbody tr:nth-child(even) {
+            background-color: rgb(37, 39, 42);
+        }
+
+        #leaderboard-table tbody tr:first-child {
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="setup-view">
+        <h1>Enter Your Name</h1>
+        <input type="text" id="name-input" placeholder="Your Name">
+        <button id="start-btn">Start Test</button>
+    </div>
+
+    <div id="test-view"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1000;">
+        <div id="cancel-instruction">
+            <button id="cancel-btn"
+                style="background-color: #ff4444; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; font-size: 12px;">Cancel
+                Test</button>
+        </div>
+        <webview id="monkeytype-webview" src="https://monkeytype.com" style="width:100%; height:100%;"></webview>
+    </div>
+
+    <div id="leaderboard-view">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <h2 style="margin: 0;">Leaderboard</h2>
+            <button id="leaderboard-btn">Open Leaderboard</button>
+        </div>
+        <table id="leaderboard-table">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Name</th>
+                    <th>WPM</th>
+                    <th>Accuracy</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <script src="./renderer.js"></script>
+</body>
+
+</html>
