@@ -18,10 +18,22 @@
     "timestamp": "2025-08-30T05:57:31.378Z"
   },
   {
+    "name": "m2",
+    "wpm": 82,
+    "acc": 100,
+    "timestamp": "2025-08-30T08:38:54.219Z"
+  },
+  {
     "name": "slower guy",
     "wpm": 78,
     "acc": 98,
     "timestamp": "2025-08-30T08:20:24.880Z"
+  },
+  {
+    "name": "sanika",
+    "wpm": 44,
+    "acc": 98,
+    "timestamp": "2025-08-30T09:55:20.225Z"
   },
   {
     "name": "slowpoke",
@@ -34,5 +46,11 @@
     "wpm": 9,
     "acc": 100,
     "timestamp": "2025-08-30T08:26:36.379Z"
+  },
+  {
+    "name": "m1",
+    "wpm": 4,
+    "acc": 100,
+    "timestamp": "2025-08-30T08:38:27.959Z"
   }
 ]

@@ -244,6 +244,36 @@ function updateLeaderboard(leaderboard) {
     });
 }
 
+// Polling for leaderboard updates
+let pollInterval;
+
+async function startPolling() {
+    const config = await window.electronAPI.getConfig();
+    
+    pollInterval = setInterval(async () => {
+        try {
+            const leaderboard = await window.electronAPI.getLeaderboard();
+            updateLeaderboard(leaderboard);
+        } catch (error) {
+            console.error('Error polling leaderboard:', error);
+        }
+    }, config.pollInterval);
+}
+
+// Error handling for save result
+window.electronAPI.onSaveResultError((error) => {
+    alert(`Failed to save result: ${error}\nPlease check your connection to the server.`);
+});
+
+// Start polling when the page loads
+startPolling();
+
+// Stop polling when the window is closed
+window.addEventListener('beforeunload', () => {
+    if (pollInterval) {
+        clearInterval(pollInterval);
+    }
+});
 // Initial load
 window.electronAPI.getLeaderboard().then(updateLeaderboard);
 // Listen for updates

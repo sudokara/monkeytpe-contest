@@ -2,8 +2,20 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const https = require('https');
+const http = require('http');
 
-const LEADERBOARD_FILE = path.join(".", 'leaderboard.json');
+// Load configuration
+const CONFIG_FILE = path.join(__dirname, 'config.json');
+let config = { serverUrl: 'http://localhost:3001', pollInterval: 5000 };
+
+if (fs.existsSync(CONFIG_FILE)) {
+    try {
+        config = { ...config, ...JSON.parse(fs.readFileSync(CONFIG_FILE)) };
+    } catch (error) {
+        console.error('Error loading config:', error);
+    }
+}
 
 function createWindow() {
     const mainWindow = new BrowserWindow({
@@ -11,7 +23,7 @@ function createWindow() {
         height: 800,
         webPreferences: {
             preload: path.join(__dirname, 'preload.js'),
-            webviewTag: true // Important: enables the <webview> tag
+            webviewTag: true
         }
     });
     mainWindow.loadFile('index.html');
@@ -33,54 +45,84 @@ function createLeaderboardWindow() {
     return leaderboardWindow;
 }
 
+// HTTP request helper
+function makeRequest(url, options = {}) {
+    return new Promise((resolve, reject) => {
+        const urlObj = new URL(url);
+        const client = urlObj.protocol === 'https:' ? https : http;
+        
+        const req = client.request(url, options, (res) => {
+            let data = '';
+            res.on('data', chunk => data += chunk);
+            res.on('end', () => {
+                try {
+                    resolve(JSON.parse(data));
+                } catch (error) {
+                    reject(new Error('Invalid JSON response'));
+                }
+            });
+        });
+        
+        req.on('error', reject);
+        
+        if (options.body) {
+            req.write(options.body);
+        }
+        
+        req.end();
+    });
+}
+
 app.whenReady().then(() => {
-    // Ensure leaderboard file exists
-    if (!fs.existsSync(LEADERBOARD_FILE)) {
-        fs.writeFileSync(LEADERBOARD_FILE, '[]');
-    }
     createWindow();
 });
 
-// Listen for a 'save-result' event from the renderer
-ipcMain.on('save-result', (event, result) => {
-    const wpm = Number(result?.wpm);
-    const acc = typeof result?.acc === 'string' ? parseFloat(result.acc) : Number(result?.acc);
-
-    // Ignore invalid or placeholder results
-    if (!Number.isFinite(wpm) || wpm <= 0 || !Number.isFinite(acc) || acc <= 0) {
-        return;
+// Save result to server
+ipcMain.on('save-result', async (event, result) => {
+    try {
+        const leaderboard = await makeRequest(`${config.serverUrl}/api/leaderboard`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(result)
+        });
+        
+        // Broadcast updated leaderboard to all windows
+        BrowserWindow.getAllWindows().forEach(window => {
+            window.webContents.send('leaderboard-updated', leaderboard);
+        });
+    } catch (error) {
+        console.error('Error saving result:', error);
+        event.sender.send('save-result-error', error.message);
     }
-
-    const leaderboard = JSON.parse(fs.readFileSync(LEADERBOARD_FILE));
-    leaderboard.push({ ...result, wpm, acc });
-
-    // Sort by WPM descending, handling non-numeric defensively
-    leaderboard.sort((a, b) => (Number(b.wpm) || 0) - (Number(a.wpm) || 0));
-
-    fs.writeFileSync(LEADERBOARD_FILE, JSON.stringify(leaderboard, null, 2));
-    // Tell the renderer to refresh the leaderboard
-    // event.sender.send('leaderboard-updated', leaderboard);
-    const { BrowserWindow } = require('electron');
-    BrowserWindow.getAllWindows().forEach(window => {
-        window.webContents.send('leaderboard-updated', leaderboard.filter(e => {
-            const w = Number(e?.wpm);
-            const a = typeof e?.acc === 'string' ? parseFloat(e.acc) : Number(e?.acc);
-            return Number.isFinite(w) && w > 0 && Number.isFinite(a) && a > 0;
-        }));
-    });
 });
 
-// Listen for a request to get the initial leaderboard data
+// Get leaderboard from server
 ipcMain.handle('get-leaderboard', async () => {
-    const data = JSON.parse(fs.readFileSync(LEADERBOARD_FILE));
-    // Hide invalid historical entries from the UI
-    return data.filter(e => {
-        const w = Number(e?.wpm);
-        const a = typeof e?.acc === 'string' ? parseFloat(e.acc) : Number(e?.acc);
-        return Number.isFinite(w) && w > 0 && Number.isFinite(a) && a > 0;
-    });
+    try {
+        return await makeRequest(`${config.serverUrl}/api/leaderboard`);
+    } catch (error) {
+        console.error('Error fetching leaderboard:', error);
+        return [];
+    }
 });
+
+// Get config
+ipcMain.handle('get-config', () => config);
 
 ipcMain.handle('open-leaderboard', () => {
     createLeaderboardWindow();
+});
+
+app.on('window-all-closed', () => {
+    if (process.platform !== 'darwin') {
+        app.quit();
+    }
+});
+
+app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) {
+        createWindow();
+    }
 });
